@@ -26,7 +26,7 @@ frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
 fftValues = fftValues[0:(dataLength // 2)]
 frequencies = frequencies[0:(dataLength // 2)]
 
-""" Demo 1 (Showcasing Original Audio)"""
+""" Demo 1 (Showcasing Original Audio)
 # isolating important frequencies by indices (sorting the values themselves could potentially mismatch magnitude and frequency)
 numFreq = 10
 indices = np.argsort(np.abs(fftValues))[-numFreq:]
@@ -44,7 +44,7 @@ plt.xlabel("Frequency (Hz)")
 plt.ylabel("Amplitude")
 plt.xlim(0, 4500)
 plt.show()
-
+"""
 
 """ Demo 2 (Audio Compression)
 # constructing another audio array that only contains the frequencies we want, and then reverting it back to time series domain
@@ -62,3 +62,14 @@ reconstructedAudio /= np.max(np.abs(reconstructedAudio))
 # writing as audio (32767 b/c wav files use 16-bit integers for amplitudes)
 wavfile.write("10%Demo2.wav", rate, (reconstructedAudio *32767).astype(np.int16))
 """
+
+""" Demo 3 (Audio Source Filtering) """
+fftValues = np.fft.fft(data)
+frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
+filter = 900
+filteredAudio = fftValues.copy()
+filteredAudio[np.abs(frequencies) >= filter] = 0
+reconstructedAudio = np.fft.ifft(filteredAudio)
+reconstructedAudio = reconstructedAudio.real
+reconstructedAudio /= np.max(np.abs(reconstructedAudio))
+wavfile.write("FilteringWaves7.wav", rate, (reconstructedAudio *32767).astype(np.int16))
