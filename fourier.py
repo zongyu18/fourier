@@ -37,7 +37,7 @@ newIndices = np.argsort(np.abs(newMagnitude))[::-1]
 print("Top Frequencies:")
 for i in newIndices:
     print(f"{newFreq[i]:.0f} Hz | Magnitude: {newMagnitude[i]:.0f}")
-plt.figure(figsize=(10, 6))
+plt.figure(figsize=(10, 5))
 plt.plot(frequencies, fftValues, color = "#010A0C", linewidth=0.5, alpha=0.9)
 plt.title("The Result of a Fourier Transform")
 plt.xlabel("Frequency (Hz)")
@@ -46,15 +46,13 @@ plt.xlim(0, 4500)
 plt.show()
 """
 
-
-""" Demo 2 (Audio Compression)
+""" Demo 2 (Audio Compression)"""
 # constructing another audio array that only contains the frequencies we want, and then reverting it back to time series domain
 dataLength = len(data)
 fftValues = np.fft.fft(data)
 frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
-numFreq = 0.2 * len(frequencies)
+numFreq = int(.1 * len(frequencies))
 indices = np.argsort(np.abs(fftValues))[-numFreq:]
-# print(len(frequencies))
 filteredAudio = np.zeros_like(fftValues, dtype = complex)
 filteredAudio[indices] = fftValues[indices]
 reconstructedAudio = np.fft.ifft(filteredAudio)
@@ -62,5 +60,4 @@ reconstructedAudio = reconstructedAudio.real
 reconstructedAudio /= np.max(np.abs(reconstructedAudio))
 
 # writing as audio (32767 b/c wav files use 16-bit integers for amplitudes)
-wavfile.write("4reconstructedAudio.wav", rate, (reconstructedAudio *32767).astype(np.int16))
-"""
+wavfile.write("10%Demo2.wav", rate, (reconstructedAudio *32767).astype(np.int16))
