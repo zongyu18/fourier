@@ -93,7 +93,7 @@ reconstructedAudio /= np.max(np.abs(reconstructedAudio))
 wavfile.write("noisyaudio.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
 
 filteredAudio = fftValues.copy()
-filteredAudio[np.abs(fftValues) <= .015 * np.max(np.abs(fftValues))] = 0
+filteredAudio[np.abs(fftValues) <= .005 * np.max(np.abs(fftValues))] = 0
 reconstructedAudio = np.fft.ifft(filteredAudio)
 reconstructedAudio = reconstructedAudio.real
 reconstructedAudio /= np.max(np.abs(reconstructedAudio))
