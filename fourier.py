@@ -1,0 +1,52 @@
+# import statements; note that packages may need to be installed
+import numpy as np
+import matplotlib.pyplot as plt
+import pyaudio
+import PySimpleGUI as sg
+from scipy.fft import fft, ifft
+from scipy.io import wavfile
+
+# reading the audio file
+file = "seagull.wav"
+rate, data = wavfile.read(file)
+
+# making sure there is only one channel, and if there is a left speaker and right speaker, avg the audio
+if len(data.shape) > 1:
+    data = data.mean(axis = 1)
+
+# normalize the data so that max value has magnitude of 1 (so comparing relative amplitudes of diff audios is possible)
+data = data / np.max(np.abs(data))
+
+# fast fourier transform code
+dataLength = len(data)
+fftValues = np.fft.fft(data)
+fftValues = np.abs(fftValues)
+frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
+
+# remove negative values to avoid redundancy
+fftValues = fftValues[0:(dataLength // 2)]
+frequencies = frequencies[0:(dataLength // 2)]
+
+# isolating important frequencies by indices (sorting the values themselves could potentially mismatch magnitude and frequency)
+numFreq = 50
+indices = np.argsort(fftValues)[-numFreq:]
+newFreq = frequencies[indices]
+newMagnitude = fftValues[indices]
+newIndices = np.argsort(newMagnitude)[::-1]
+
+""" Demo 1 (Showcasing Original Audio)
+print("Top Frequencies:")
+for i in newIndices:
+    print(f"{newFreq[i]:.0f} Hz | Magnitude: {newMagnitude[i]:.0f}")
+plt.figure(figsize=(10, 6))
+plt.plot(frequencies, fftValues, color = "#010A0C", linewidth=0.5, alpha=0.9)
+plt.title("The Result of a Fourier Transform")
+plt.xlabel("Frequency (Hz)")
+plt.ylabel("Amplitude")
+plt.xlim(0, 4500)
+plt.show()
+"""
+
+# constructing another audio array that only contains the frequencies we want
+filteredAudio = np.zeros_like(fftValues, dtype = complex)
+filteredAudio[indices] =
