@@ -28,7 +28,7 @@ fftValues = fftValues[0:(dataLength // 2)]
 frequencies = frequencies[0:(dataLength // 2)]
 
 # isolating important frequencies by indices (sorting the values themselves could potentially mismatch magnitude and frequency)
-numFreq = 50
+numFreq = 1000
 indices = np.argsort(fftValues)[-numFreq:]
 newFreq = frequencies[indices]
 newMagnitude = fftValues[indices]
@@ -46,7 +46,14 @@ plt.ylabel("Amplitude")
 plt.xlim(0, 4500)
 plt.show()
 """
-
-# constructing another audio array that only contains the frequencies we want
+"""
+# constructing another audio array that only contains the frequencies we want, and then reverting it back to time series domain
 filteredAudio = np.zeros_like(fftValues, dtype = complex)
-filteredAudio[indices] =
+filteredAudio[indices] = fftValues[indices]
+reconstructedAudio = np.fft.ifft(filteredAudio)
+reconstructedAudio = reconstructedAudio.real
+reconstructedAudio /= np.max(np.abs(reconstructedAudio))
+
+# writing as audio (32767 b/c wav files use 16-bit integers for amplitudes)
+wavfile.write("reconstructedAudio1000.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
+"""
