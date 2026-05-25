@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pyaudio
+import random
 import PySimpleGUI as sg
 from scipy.fft import fft, ifft
 from scipy.io import wavfile
@@ -60,16 +61,40 @@ reconstructedAudio = reconstructedAudio.real
 reconstructedAudio /= np.max(np.abs(reconstructedAudio))
 
 # writing as audio (32767 b/c wav files use 16-bit integers for amplitudes)
-wavfile.write("10%Demo2.wav", rate, (reconstructedAudio *32767).astype(np.int16))
+wavfile.write("10%Demo2.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
 """
 
-""" Demo 3 (Audio Source Filtering) """
+""" Demo 3 (Audio Source Filtering)
 fftValues = np.fft.fft(data)
 frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
-filter = 900
+filter = 1525
 filteredAudio = fftValues.copy()
-filteredAudio[np.abs(frequencies) >= filter] = 0
+filteredAudio[np.abs(frequencies) <= filter] = 0
 reconstructedAudio = np.fft.ifft(filteredAudio)
 reconstructedAudio = reconstructedAudio.real
 reconstructedAudio /= np.max(np.abs(reconstructedAudio))
-wavfile.write("FilteringWaves7.wav", rate, (reconstructedAudio *32767).astype(np.int16))
+wavfile.write("FilteringSeagulls.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
+"""
+
+""" Demo 4 (Denoising)"""
+file = "music.wav"
+rate, data = wavfile.read(file)
+if len(data.shape) > 1:
+    data = data.mean(axis = 1)
+data = data / np.max(np.abs(data))
+data += .02 * np.random.randn(len(data))
+data = data / np.max(np.abs(data))
+fftValues = np.fft.fft(data)
+frequencies = np.fft.fftfreq(dataLength, d = 1/rate)
+filteredAudio = fftValues.copy()
+reconstructedAudio = np.fft.ifft(filteredAudio)
+reconstructedAudio = reconstructedAudio.real
+reconstructedAudio /= np.max(np.abs(reconstructedAudio))
+wavfile.write("noisyaudio.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
+
+filteredAudio = fftValues.copy()
+filteredAudio[np.abs(fftValues) <= .015 * np.max(np.abs(fftValues))] = 0
+reconstructedAudio = np.fft.ifft(filteredAudio)
+reconstructedAudio = reconstructedAudio.real
+reconstructedAudio /= np.max(np.abs(reconstructedAudio))
+wavfile.write("denoisedaudio.wav", rate, (reconstructedAudio * 32767).astype(np.int16))
